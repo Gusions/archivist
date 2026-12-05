@@ -148,6 +148,7 @@ Per cifrare un archivio in chiaro esistente usa Impostazioni, Cifratura, "Crea c
 | **Linux** | Un timer systemd utente o cron che esegue `archivist backup` (non ancora automatizzato) |
 
 - Log: `~/Library/Logs/Archivist/backup.log`. `archivist schedule status` mostra se è attivo e l'ultima riga del log; `archivist schedule remove` lo disattiva.
+- **Se un backup in background non riesce**, una notifica di sistema dice perché (una volta, poi di nuovo solo se l'errore cambia o dopo un giorno), e un'altra quando i backup tornano a funzionare. L'app mostra l'errore sotto Backup automatico e `archivist schedule status` lo stampa. Un archivio occupato (un altro backup in corso) non viene segnalato.
 - L'agente punta al programma che l'ha installato: se sposti o elimini l'app, reinstallalo.
 - La prima volta macOS può chiedere di consentire l'accesso alla cartella del vault (Documenti, iCloud Drive...); se non lo chiede, il log mostra un errore di permessi.
 - **Archivi cifrati**: serve la password nel Portachiavi: `archivist keychain save`, oppure spunta "Ricorda nel Portachiavi" quando crei o sblocchi l'archivio. Su Windows e Linux usa `ARCHIVIST_PASSWORD_FILE`.

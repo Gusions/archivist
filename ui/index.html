@@ -351,7 +351,7 @@ function homeHTML(){
     <div class="row"><span>${esc(t("home.ratio"))}</span><span class="v">${esc(ratio)}</span></div></div>
   <h2>${esc(t("home.recent"))}</h2><div class="grp">${snaps.length?snaps.slice(0,3).map(m=>snapRow(m,false)).join("")+(snaps.length>3?`<div class="row"><a data-go="snaps">${esc(t("btn.show_all",{n:snaps.length}))}</a><span></span></div>`:""):`<div class="empty">${esc(t("home.empty"))}</div>`}</div>
   <h2>${esc(t("home.schedule"))}</h2><div class="grp">
-    <div class="row"><span>${esc(t("home.auto"))}<span class="sub">${esc(S.schedule&&S.schedule.installed?t("home.auto_bg"):t("home.auto_sub"))}</span></span><button class="sw" role="switch" aria-checked="${on}" aria-label="${esc(t("home.auto"))}" id="swAuto"></button></div>
+    <div class="row"><span>${esc(t("home.auto"))}<span class="sub">${esc(S.schedule&&S.schedule.installed?t("home.auto_bg"):t("home.auto_sub"))}</span>${S.schedule&&S.schedule.installed&&S.schedule.last_error?`<span class="sub" style="color:var(--red)">${esc(t("home.auto_failing",{m:S.schedule.last_error}))}</span>`:""}</span><button class="sw" role="switch" aria-checked="${on}" aria-label="${esc(t("home.auto"))}" id="swAuto"></button></div>
     <div class="row"><label for="selFreq">${esc(t("home.frequency"))}</label><select id="selFreq" ${on?"":"disabled"}>${opts}</select></div>
     <div class="row"><span>${esc(t("home.destination"))}<span class="sub" title="${esc(s.repo||"")}">${esc(s.repo?midTrunc(s.repo,46)+(S.repo_kind==="encrypted"?" · "+t("home.encrypted"):""):t("home.destination_unset"))}</span></span><button class="btn sec" id="editDest">${esc(t("btn.change"))}</button></div></div>`;
 }

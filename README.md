@@ -148,6 +148,7 @@ To encrypt an existing plain archive, use Settings, Encryption, "Create encrypte
 | **Linux** | A systemd user timer or cron running `archivist backup` (not automated yet) |
 
 - Log: `~/Library/Logs/Archivist/backup.log`. `archivist schedule status` shows whether it is on and the last log line; `archivist schedule remove` turns it off.
+- **If a background backup fails**, a system notification says why (once, then again only if the error changes or a day has passed), and another one when backups work again. The app shows the error under Automatic backup and `archivist schedule status` prints it. A busy archive (another backup running) is not reported.
 - The agent points to the binary that installed it: if you move or delete the app, install again.
 - The first time, macOS may ask to let Archivist access the folder that holds your vault (Documents, iCloud Drive...); if it does not, the log shows a permission error.
 - **Encrypted archives** need their password in the Keychain: `archivist keychain save`, or tick "Remember in the Keychain" when you create or unlock the archive. On Windows and Linux use `ARCHIVIST_PASSWORD_FILE`.
