@@ -7,7 +7,7 @@ use serde::Serialize;
 use std::path::{Path, PathBuf};
 
 /// launchd label. Overridable for tests so the real agent is never touched.
-fn label() -> String {
+pub fn label() -> String {
     std::env::var("ARCHIVIST_SCHEDULE_LABEL").ok().filter(|s| !s.is_empty()).unwrap_or_else(|| "it.archivist.backup".into())
 }
 
@@ -19,8 +19,12 @@ fn plist_path() -> Option<PathBuf> {
     dirs::home_dir().map(|h| h.join("Library/LaunchAgents").join(format!("{}.plist", label())))
 }
 
+pub fn log_dir() -> Option<PathBuf> {
+    dirs::home_dir().map(|h| h.join("Library/Logs/Archivist"))
+}
+
 fn log_path() -> Option<PathBuf> {
-    dirs::home_dir().map(|h| h.join("Library/Logs/Archivist/backup.log"))
+    log_dir().map(|d| d.join("backup.log"))
 }
 
 fn xml_escape(s: &str) -> String {
@@ -75,11 +79,14 @@ pub fn plist(label: &str, exe: &Path, minutes: u32, log: &Path, env: &[(String, 
 }
 
 /// Settings the agent must inherit from the installing process (profiles, tests).
+/// Also marks the process as the agent, so a failure is notified (see `notify`).
 fn inherited_env() -> Vec<(String, String)> {
-    ["ARCHIVIST_CONFIG_DIR", "ARCHIVIST_KEYCHAIN_SERVICE"]
+    let mut env: Vec<(String, String)> = ["ARCHIVIST_CONFIG_DIR", "ARCHIVIST_KEYCHAIN_SERVICE"]
         .iter()
         .filter_map(|k| std::env::var(k).ok().filter(|v| !v.is_empty()).map(|v| (k.to_string(), v)))
-        .collect()
+        .collect();
+    env.push((crate::notify::BACKGROUND_ENV.to_string(), "1".to_string()));
+    env
 }
 
 /// Minutes between runs, read back from a property list written by `plist`.
@@ -101,6 +108,8 @@ pub struct Status {
     pub log: String,
     /// last line of the log, if any
     pub last_log: String,
+    /// error of the last background backup, if it failed and none succeeded since
+    pub last_error: String,
 }
 
 pub fn status() -> Status {
@@ -122,6 +131,7 @@ pub fn status() -> Status {
             }
         }
     }
+    s.last_error = crate::notify::current_failure().unwrap_or_default();
     if let Some(l) = log_path() {
         s.log = l.display().to_string();
         if let Ok(txt) = std::fs::read_to_string(&l) {

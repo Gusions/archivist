@@ -304,5 +304,11 @@
  "verify.policy_sub": "Last {last} · {daily} daily · {weekly} weekly · {monthly} monthly",
  "verify.quick": "Quick check",
  "verify.quick_sub": "Checks that every required block is present",
- "verify.retention": "Retention"
+ "verify.retention": "Retention",
+ "notify.failed_title": "Archivist: backup failed",
+ "notify.failed_body": "The background backup did not run: {m}",
+ "notify.recovered_title": "Archivist: backups working again",
+ "notify.recovered_body": "The background backup completed.",
+ "cli.schedule_failing": "Last background backup failed: {m}",
+ "home.auto_failing": "Last background backup failed: {m}"
 }

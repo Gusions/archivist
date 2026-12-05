@@ -5,6 +5,7 @@ mod backup;
 mod copy;
 mod crypto;
 mod keychain;
+mod notify;
 mod picker;
 mod schedule;
 mod ops;
@@ -157,15 +158,30 @@ fn new_password(env_override: Option<&str>) -> Result<String> {
     Ok(a)
 }
 
+/// Set once the command line is parsed and it is `backup`.
+static IS_BACKUP: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
 fn main() {
-    if let Err(e) = run() {
-        eprintln!("{}", tr!("cli.error", m = format!("{e:#}")));
+    let res = run();
+    // a background backup tells the user when it fails (and when it works again)
+    let agent_backup = notify::is_background() && IS_BACKUP.load(std::sync::atomic::Ordering::Relaxed);
+    if let Err(e) = res {
+        let m = format!("{e:#}");
+        eprintln!("{}", tr!("cli.error", m = &m));
+        // archive busy = another backup is running right now: nothing is wrong, the next run catches up
+        if agent_backup && e.root_cause().to_string() != tr!("rs.repo_busy") {
+            notify::backup_failed(&m);
+        }
         std::process::exit(1);
+    }
+    if agent_backup {
+        notify::backup_succeeded();
     }
 }
 
 fn run() -> Result<()> {
     let cli = Cli::parse();
+    IS_BACKUP.store(matches!(cli.cmd, Some(Cmd::Backup { .. })), std::sync::atomic::Ordering::Relaxed);
     let st = Settings::load();
     i18n::set_lang(&st.lang);
     let raw_path = |cli: &Cli| -> Result<PathBuf> {
@@ -259,6 +275,9 @@ fn run() -> Result<()> {
                 }
                 if !s.last_log.is_empty() {
                     println!("{}", tr!("cli.schedule_last", line = s.last_log));
+                }
+                if !s.last_error.is_empty() {
+                    eprintln!("{}", tr!("cli.schedule_failing", m = s.last_error));
                 }
             }
         },

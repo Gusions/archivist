@@ -304,5 +304,11 @@
  "verify.policy_sub": "Ultimi {last} · {daily} giornalieri · {weekly} settimanali · {monthly} mensili",
  "verify.quick": "Verifica rapida",
  "verify.quick_sub": "Controlla che ogni blocco necessario sia presente",
- "verify.retention": "Conservazione"
+ "verify.retention": "Conservazione",
+ "notify.failed_title": "Archivist: backup non riuscito",
+ "notify.failed_body": "Il backup in background non è stato fatto: {m}",
+ "notify.recovered_title": "Archivist: i backup funzionano di nuovo",
+ "notify.recovered_body": "Il backup in background è stato completato.",
+ "cli.schedule_failing": "L'ultimo backup in background non è riuscito: {m}",
+ "home.auto_failing": "L'ultimo backup in background non è riuscito: {m}"
 }
